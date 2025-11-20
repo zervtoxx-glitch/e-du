@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu Platform (Eksiksiz Yönetici Entegre)</title>
+    <style>
+        /* Genel Stil */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 1200px; margin: 20px auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); padding: 20px; }
+        .back-btn { background-color: #6c757d; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 15px; display: inline-block; }
+        .back-btn:hover { background-color: #5a6268; }
+        .btn-action { margin-left: 10px; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+        .btn-delete { background-color: #dc3545; color: white; }
+        .btn-edit { background-color: #ffc107; color: #333; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-info { background-color: #5bc0de; color: white; }
+        .btn-warning { background-color: #f0ad4e; color: white; }
+
+        /* Giriş Sayfası */
+        #login-screen { text-align: center; padding: 50px 20px; }
+        .login-form { max-width: 400px; margin: 20px auto; padding: 30px; border: 1px solid #ddd; border-radius: 8px; background-color: #f9f9f9; }
+        .login-form h2 { color: #007bff; margin-bottom: 20px; }
+        input[type="text"], input[type="password"], input[type="email"], input[type="number"], select, textarea { width: calc(100% - 22px); padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px; transition: background-color 0.3s; }
+        button:hover { background-color: #0056b3; }
+        .switch-role { margin-top: 20px; color: #666; cursor: pointer; text-decoration: underline; }
+
+        /* Dashboard Stil */
+        #dashboard-screen, #student-dashboard-screen, #admin-dashboard-screen { display: none; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 2px solid #eee; margin-bottom: 20px; }
+        .main-content { display: flex; }
+        .sidebar { width: 250px; padding-right: 20px; border-right: 1px solid #eee; }
+        .content-area { flex-grow: 1; padding-left: 20px; }
+        .sidebar-menu li { padding: 10px 0; cursor: pointer; transition: background-color 0.3s; border-radius: 4px; }
+        .sidebar-menu li:hover, .sidebar-menu li.active { background-color: #e6f2ff; font-weight: bold; color: #007bff; }
+        
+        /* Liste ve Yönetim Stili */
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+        .admin-item-list { margin-top: 15px; }
+
+        /* Öğretmen Paneli Sekmeleri */
+        .tab-menu { display: flex; margin-bottom: 15px; border-bottom: 2px solid #eee; }
+        .tab-menu button { background: none; color: #333; border: none; padding: 10px 15px; cursor: pointer; margin-right: 5px; border-bottom: 3px solid transparent; transition: border-bottom 0.3s; }
+        .tab-menu button.active { border-bottom-color: #007bff; font-weight: bold; }
+        .tab-content { display: none; padding: 15px 0; border-top: 1px solid #eee; margin-top: 15px; }
+        .tab-content.active { display: block; }
+        
+        /* Quiz Stilleri */
+        .question-circles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .question-circle { width: 30px; height: 30px; border-radius: 50%; background-color: #ccc; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; }
+        .question-circle.active { background-color: #007bff; }
+        .question-form-row { display: flex; align-items: center; gap: 15px; margin-top: 10px; }
+        .quiz-option-label { display: block; margin: 5px 0; }
+        
+        /* Quiz ve Faiz Alt Menüleri (Hiyerarşik Stil) */
+        .module-selector { border: 1px solid #ddd; border-radius: 6px; margin-bottom: 15px; }
+        .module-header { background-color: #f7f7f7; padding: 10px; font-weight: bold; cursor: pointer; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;}
+        .lesson-list-container { padding: 10px; }
+        
+        /* Sonuç (Faiz) Stilleri */
+        .result-row { display: flex; align-items: center; border-bottom: 1px solid #eee; padding: 8px 0; }
+        .student-name-col { width: 250px; font-weight: bold; }
+        .scores-col { flex-grow: 1; display: flex; flex-wrap: wrap; align-items: center;}
+        .total-score-col { width: 100px; font-weight: bold; text-align: right; padding-right: 10px;}
+        
+        .score-box { 
+            width: 30px; height: 30px; display: inline-block; margin: 3px; 
+            border-radius: 4px; text-align: center; line-height: 30px; color: white; 
+            font-size: 14px; font-weight: bold; cursor: pointer; 
+        }
+        .score-correct { background-color: #28a745; } /* Yeşil */
+        .score-wrong { background-color: #dc3545; } /* Kırmızı */
+        .score-pending { background-color: #ffc107; } /* Sarı (Açık Soru) */
+        .score-not-taken { background-color: #ccc; cursor: default; } /* Gri (Cevap yok) */
+        
+        /* Modal Stilleri */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 600px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close:hover, .close:focus { color: #000; text-decoration: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-form">
+            <h2 id="login-header">Öğrenci Girişi</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Kullanıcı Adı/İsim:</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Şifre:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit">Giriş Yap</button>
+            </form>
+            <p class="switch-role" onclick="toggleLoginRole('teacher')">Öğretmen gibi mi giriş yapacaksınız?</p>
+            <p class="switch-role" onclick="toggleLoginRole('admin')">Yönetici gibi mi giriş yapacaksınız?</p>
+        </div>
+    </div>
+
+    <div id="admin-dashboard-screen" class="container">
+        <button class="back-btn" onclick="logout()">Geri Dön (Çıkış Yap)</button>
+        <div class="header">
+            <h1>Edu Platform (Yönetici)</h1>
+            <div class="user-info">
+                <span id="admin-name"></span>
+                <button onclick="logout()">Çıkış Yap</button>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="sidebar">
+                <h3>Yönetim Menüsü</h3>
+                <ul class="sidebar-menu">
+                    <li id="admin-tab-teachers" class="active" onclick="showAdminTab('teachers')">Öğretmenler</li>
+                    <li id="admin-tab-students" onclick="showAdminTab('students')">Öğrenciler</li>
+                    <li id="admin-tab-admins" onclick="showAdminTab('admins')">Yöneticiler</li>
+                    <li id="admin-tab-classes" onclick="showAdminTab('classes')">Sınıflar</li>
+                    <li id="admin-tab-results" onclick="showAdminTab('results')">Faizlerimiz</li>
+                </ul>
+            </div>
+            <div class="content-area">
+                <h2 id="admin-content-title">Öğretmenler</h2>
+                <div id="admin-content">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-screen" class="container">
+        <button class="back-btn" onclick="logout()">Geri Dön (Çıkış Yap)</button>
+        <div class="header">
+            <h1>Edu Platform (Öğretmen)</h1>
+            <div class="user-info">
+                <span id="teacher-name"></span>
+                <button onclick="logout()">Çıkış Yap</button>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="sidebar">
+                <h3>Sınıflar</h3>
+                <button class="btn-success sidebar-action-btn" onclick="openAddClassModal()">Sınıf Ekle</button>
+                <div id="class-list" class="class-list">
+                    </div>
+            </div>
+            <div class="content-area">
+                <h2 id="current-class-title">Lütfen bir sınıf seçin.</h2>
+                <div id="class-details" style="display: none;">
+                    <div class="tab-menu">
+                        <button id="tab-students" class="active" onclick="showTeacherTab('students')">Öğrencilerim</button>
+                        <button id="tab-modules" onclick="showTeacherTab('modules')">Lessons/Modules</button>
+                        <button id="tab-quiz" onclick="showTeacherTab('quiz')">Sual/Cavap</button>
+                        <button id="tab-results" onclick="showTeacherTab('results')">Lessons/Faiz</button>
+                    </div>
+                    
+                    <div id="students-tab" class="tab-content active">
+                        <button class="btn-success" onclick="openAddStudentModal()">Öğrenci Ekle</button>
+                        <div id="student-list" class="item-list"></div>
+                    </div>
+                    <div id="modules-tab" class="tab-content">
+                        <button class="btn-success" onclick="openAddModuleModal()">Modül Ekle</button>
+                        <div id="module-list" class="item-list"></div>
+                    </div>
+                    <div id="quiz-tab" class="tab-content">
+                        <h3>Ders Seçimi (Alt Menü)</h3>
+                        <div id="quiz-lesson-selection"></div>
+                        <div id="quiz-settings" style="display: none; margin-top: 20px;">
+                            <hr><h3 id="quiz-settings-title"></h3>
+                            <div class="form-group">
+                                <label for="quiz-question-count">Soru Sayısı (Max 25):</label>
+                                <input type="number" id="quiz-question-count" min="1" max="25" value="1" onchange="generateQuizCircles()">
+                            </div>
+                            <div id="question-editor" style="border: 1px solid #ddd; padding: 15px; border-radius: 4px;">
+                                <h4 id="current-question-title">1. Soruyu Düzenle</h4>
+                                <div id="question-circles" class="question-circles"></div>
+                                <div id="current-question-detail"></div>
+                            </div>
+                            <button class="btn-success" style="margin-top: 15px;" onclick="saveQuiz()">Quizi Kaydet</button>
+                        </div>
+                    </div>
+                    <div id="results-tab" class="tab-content">
+                        <h3>Ders Seçimi (Alt Menü)</h3>
+                        <div id="results-lesson-selection"></div>
+                        <div id="results-display" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="student-dashboard-screen" class="container">
+        <button class="back-btn" onclick="logout()">Geri Dön (Çıkış Yap)</button>
+        <div class="header">
+            <h1 id="student-dashboard-title">Öğrenci Paneli</h1>
+            <div class="user-info">
+                <span id="student-name-display"></span>
+                <button onclick="logout()">Çıkış Yap</button>
+            </div>
+        </div>
+        <h2>Mevcut Dersler ve Sınavlar</h2>
+        <div id="student-lessons-list"></div>
+        <div id="student-quiz-area" style="display: none; margin-top: 30px;">
+            <button class="back-btn" onclick="showStudentDashboard()">Geri Dön (Ders Listesi)</button>
+            <h3 id="quiz-lesson-title"></h3>
+            <div id="quiz-question-content"></div>
+            <button class="btn-success" id="quiz-submit-btn" onclick="submitQuiz()">Sınavı Bitir</button>
+        </div>
+    </div>
+
+    <div id="managementModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('managementModal')">&times;</span>
+            <h2 id="management-modal-title"></h2>
+            <div id="management-modal-body">
+                </div>
+            <button class="btn-success" id="management-modal-save-btn" onclick="saveManagementItem()">Kaydet</button>
+        </div>
+    </div>
+    
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addStudentModal')">&times;</span>
+            <h2>Öğrenci Ekle (<span id="modal-class-name"></span>)</h2>
+            <div class="form-group student-entry">
+                <label for="student-surname">Soyisim:</label>
+                <input type="text" id="student-surname" onkeyup="generateAutomaticName()">
+            </div>
+            <div class="form-group student-entry">
+                <label for="student-name">İsim:</label>
+                <input type="text" id="student-name" onkeyup="generateAutomaticName()">
+            </div>
+            <div class="form-group student-entry">
+                <label for="student-password">Şifre:</label>
+                <input type="password" id="student-password">
+            </div>
+            <div class="form-group student-entry">
+                <label>Otomatik İsim (Kullanıcı Adı):</label>
+                <span id="automatic-name"></span>
+            </div>
+            <button class="btn-success" onclick="addStudent()">Ekle</button>
+        </div>
+    </div>
+
+    <div id="addModuleModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addModuleModal')">&times;</span>
+            <h2>Modül Ekle</h2>
+            <div class="form-group">
+                <label for="new-module-name">Modülün İsmi:</label>
+                <input type="text" id="new-module-name">
+            </div>
+            <button class="btn-success" onclick="addModule()">Kaydet</button>
+        </div>
+    </div>
+
+    <div id="addLessonModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addLessonModal')">&times;</span>
+            <h2>Ders Yarat (<span id="modal-module-name"></span>)</h2>
+            <div class="form-group">
+                <label for="new-lesson-name">Dersin İsmi:</label>
+                <input type="text" id="new-lesson-name">
+            </div>
+            <button class="btn-success" onclick="addLesson()">Kaydet</button>
+        </div>
+    </div>
+    
+    <div id="verifyAnswerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('verifyAnswerModal')">&times;</span>
+            <h3>Açık Soru Doğrulama</h3>
+            <p><strong>Öğrencinin İsmi:</strong> <span id="verify-student-name"></span></p>
+            <p><strong>Dersin İsmi:</strong> <span id="verify-lesson-name"></span></p>
+            <p><strong>Soru No:</strong> <span id="verify-question-number"></span></p>
+            <hr>
+            <p><strong>Öğrencinin Verdiği Cevap:</strong></p>
+            <div style="border: 1px solid #ccc; padding: 10px; background-color: #f0f0f0; border-radius: 4px;">
+                <span id="verify-answer-text"></span>
+            </div>
+            <hr>
+            <button class="btn-success" onclick="verifyAnswer(true)">Doğru</button>
+            <button style="background-color: #dc3545;" onclick="verifyAnswer(false)">Yanlış</button>
+            <input type="hidden" id="verify-student-id">
+            <input type="hidden" id="verify-lesson-id">
+            <input type="hidden" id="verify-class-id">
+            <input type="hidden" id="verify-question-index">
+            <input type="hidden" id="verify-question-points">
+        </div>
+    </div>
+
+    <script>
+        // Veri Depolama ve Yönetim (LocalStorage Kullanarak)
+        const STORAGE_KEY = 'eduPlatformDataV2'; 
+        const INITIAL_ADMIN = { id: 'ADM1', name: 'Muhammedd', username: 'Muhammedd', password: '1905', email: 'admin@edu.com', role: 'admin' };
+        
+        let appData = {
+            loginRole: 'student', // student, teacher, admin
+            loggedInUser: null,
+            selectedClassId: null,
+            classes: [], // { id, name, students:[], modules:[] }
+            teachers: [], // { id, name, password, email, username }
+            admins: [INITIAL_ADMIN] // { id, name, username, password, email }
+        };
+
+        let currentQuizData = { lessonId: null, questions: [] };
+        let currentQuestionIndex = 0;
+        let currentStudentQuiz = null;
+
+        let currentManagementItem = { type: null, id: null, classId: null };
+
+        // Oturum Yönetimi ve Veri Yükleme
+        function loadData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    const loadedData = JSON.parse(data);
+                    appData.classes = Array.isArray(loadedData.classes) ? loadedData.classes : [];
+                    appData.teachers = Array.isArray(loadedData.teachers) ? loadedData.teachers : [];
+                    const loadedAdmins = Array.isArray(loadedData.admins) ? loadedData.admins : [];
+                    
+                    // Ana yöneticinin her zaman var olduğundan emin ol
+                    if (!loadedAdmins.find(a => a.id === INITIAL_ADMIN.id)) {
+                        appData.admins = [INITIAL_ADMIN, ...loadedAdmins.filter(a => a.username !== INITIAL_ADMIN.username)];
+                    } else {
+                        appData.admins = loadedAdmins;
+                    }
+
+                } catch (e) {
+                    console.error("Local Storage verisi yüklenirken hata oluştu:", e);
+                    appData.classes = [];
+                    appData.teachers = [];
+                    appData.admins = [INITIAL_ADMIN];
+                }
+            } else {
+                 appData.admins = [INITIAL_ADMIN];
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    classes: appData.classes,
+                    teachers: appData.teachers,
+                    admins: appData.admins
+                }));
+            } catch (e) {
+                console.error("Local Storage'a kaydedilirken hata oluştu:", e);
+                alert("Veri kaydedilemedi. Tarayıcınızın yerel depolama alanı dolu olabilir.");
+            }
+        }
+
+        function toggleLoginRole(role) {
+            appData.loginRole = role;
+            const header = document.getElementById('login-header');
+            
+            // Tüm switch role yazılarını varsayılana çevir
+            document.querySelectorAll('.switch-role').forEach(p => p.style.display = 'block');
+
+            if (role === 'teacher') {
+                header.textContent = 'Öğretmen Girişi';
+                document.querySelector('.switch-role[onclick="toggleLoginRole(\'teacher\')"]').style.display = 'none';
+            } else if (role === 'admin') {
+                header.textContent = 'Yönetici Girişi';
+                document.querySelector('.switch-role[onclick="toggleLoginRole(\'admin\')"]').style.display = 'none';
+            } else {
+                header.textContent = 'Öğrenci Girişi';
+                document.querySelector('.switch-role[onclick="toggleLoginRole(\'student\')"]').style.display = 'none';
+            }
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            let userFound = null;
+            let classId = null;
+
+            if (appData.loginRole === 'admin') {
+                userFound = appData.admins.find(a => a.username === username && a.password === password);
+                if (userFound) {
+                    appData.loggedInUser = { ...userFound, role: 'admin' };
+                    document.getElementById('admin-name').textContent = userFound.name;
+                    showAdminDashboard();
+                } else {
+                    alert('Yönetici Girişi Başarısız. Kullanıcı adı veya şifre yanlış.');
+                }
+            } else if (appData.loginRole === 'teacher') {
+                userFound = appData.teachers.find(t => t.username === username && t.password === password);
+                if (userFound) {
+                    appData.loggedInUser = { ...userFound, role: 'teacher' };
+                    document.getElementById('teacher-name').textContent = userFound.name;
+                    showTeacherDashboard();
+                } else {
+                    alert('Öğretmen Girişi Başarısız. Kullanıcı adı veya şifre yanlış.');
+                }
+            } else { // Student
+                for (const cls of appData.classes) {
+                    const found = cls.students.find(s => s.automaticName === username && s.password === password);
+                    if (found) {
+                        userFound = found;
+                        classId = cls.id;
+                        break;
+                    }
+                }
+                if (userFound) {
+                    userFound.classId = classId;
+                    appData.selectedClassId = classId;
+                    appData.loggedInUser = { ...userFound, role: 'student' };
+                    const clsName = appData.classes.find(c => c.id === classId).name;
+                    document.getElementById('student-name-display').textContent = `${userFound.name} ${userFound.surname} (${clsName})`;
+                    showStudentDashboard();
+                } else {
+                    alert('Öğrenci Girişi Başarısız. Kullanıcı adı veya şifre yanlış.');
+                }
+            }
+        });
+
+        function logout() {
+            appData.loggedInUser = null;
+            appData.selectedClassId = null;
+            document.getElementById('admin-dashboard-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'none';
+            document.getElementById('student-dashboard-screen').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'block';
+            toggleLoginRole('student'); // Çıkışta varsayılan öğrenci girişine dön
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        // Genel Yardımcı Fonksiyonlar
+        function generateId() {
+            return '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function getSelectedClass() {
+            return appData.classes.find(c => c.id === appData.selectedClassId);
+        }
+        
+        function getLesson(lessonId, classId) {
+            const cls = appData.classes.find(c => c.id === classId);
+            if (!cls) return null;
+            return cls.modules.flatMap(m => m.lessons).find(l => l.id === lessonId);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+        function openModal(id) {
+            document.getElementById(id).style.display = 'block';
+        }
+        
+        // --- ADMIN DASHBOARD İŞLEVLERİ ---
+        
+        function showAdminDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('admin-dashboard-screen').style.display = 'block';
+            showAdminTab('teachers');
+        }
+
+        function showAdminTab(tabName) {
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
+            document.getElementById(`admin-tab-${tabName}`).classList.add('active');
+            const contentTitle = document.getElementById('admin-content-title');
+            
+            switch(tabName) {
+                case 'teachers':
+                    contentTitle.textContent = 'Öğretmenler Yönetimi';
+                    loadAdminTeachers();
+                    break;
+                case 'students':
+                    contentTitle.textContent = 'Öğrenci Yönetimi (Tüm Sınıflar)';
+                    loadAdminStudents();
+                    break;
+                case 'admins':
+                    contentTitle.textContent = 'Yöneticiler Yönetimi';
+                    loadAdminAdmins();
+                    break;
+                case 'classes':
+                    contentTitle.textContent = 'Sınıf Yönetimi';
+                    loadAdminClasses();
+                    break;
+                case 'results':
+                    contentTitle.textContent = 'Faizlerimiz (Tüm Sonuçlar)';
+                    loadAdminAllResults();
+                    break;
+            }
+        }
+        
+        // Admin: Öğretmenler
+        function loadAdminTeachers() {
+            const contentDiv = document.getElementById('admin-content');
+            contentDiv.innerHTML = `<button class="btn-success" onclick="openManagementModal('teacher', 'add')">Öğretmen Ekle</button><div class="admin-item-list"></div>`;
+            const listDiv = contentDiv.querySelector('.admin-item-list');
+            
+            appData.teachers.forEach(t => {
+                const row = document.createElement('div');
+                row.classList.add('item-row');
+                row.innerHTML = `
+                    <span>${t.name} (Kullanıcı Adı: ${t.username}) - ${t.email}</span>
+                    <div>
+                        <button class="btn-action btn-edit" onclick="openManagementModal('teacher', 'edit', '${t.id}')">Düzenle</button>
+                        <button class="btn-action btn-delete" onclick="deleteItem('teacher', '${t.id}', '${t.name}')">Sil</button>
+                    </div>
+                `;
+                listDiv.appendChild(row);
+            });
+            if (appData.teachers.length === 0) {
+                 listDiv.innerHTML = '<p>Kayıtlı öğretmen bulunmamaktadır.</p>';
+            }
+        }
+
+        // Admin: Yöneticiler
+        function loadAdminAdmins() {
+            const contentDiv = document.getElementById('admin-content');
+            contentDiv.innerHTML = `<button class="btn-success" onclick="openManagementModal('admin', 'add')">Yönetici Ekle</button><div class="admin-item-list"></div>`;
+            const listDiv = contentDiv.querySelector('.admin-item-list');
+            
+            appData.admins.forEach(a => {
+                const isInitialAdmin = a.id === INITIAL_ADMIN.id;
+                const row = document.createElement('div');
+                row.classList.add('item-row');
+                row.innerHTML = `
+                    <span>${a.name} (${a.username}) - ${a.email} ${isInitialAdmin ? '(Ana Yönetici)' : ''}</span>
+                    <div>
+                        <button class="btn-action btn-edit" onclick="openManagementModal('admin', 'edit', '${a.id}')">Düzenle</button>
+                        <button class="btn-action btn-delete" ${isInitialAdmin ? 'disabled' : ''} onclick="deleteItem('admin', '${a.id}', '${a.name}')">Sil</button>
+                    </div>
+                `;
+                listDiv.appendChild(row);
+            });
+        }
+        
+        // Admin: Sınıflar
+        function loadAdminClasses() {
+            const contentDiv = document.getElementById('admin-content');
+            contentDiv.innerHTML = `<button class="btn-success" onclick="openManagementModal('class', 'add')">Sınıf Ekle</button><div class="admin-item-list"></div>`;
+            const listDiv = contentDiv.querySelector('.admin-item-list');
+
+            appData.classes.forEach(c => {
+                const row = document.createElement('div');
+                row.classList.add('item-row');
+                row.innerHTML = `
+                    <span>${c.name} (${c.students.length} Öğrenci)</span>
+                    <div>
+                        <button class="btn-action btn-delete" onclick="deleteItem('class', '${c.id}', '${c.name}')">Sil</button>
+                    </div>
+                `;
+                listDiv.appendChild(row);
+            });
+             if (appData.classes.length === 0) {
+                 listDiv.innerHTML = '<p>Kayıtlı sınıf bulunmamaktadır.</p>';
+            }
+        }
+
+        // Admin: Tüm Öğrenciler (Düzenleme/Silme için)
+        function loadAdminStudents() {
+            const contentDiv = document.getElementById('admin-content');
+            contentDiv.innerHTML = `<div class="admin-item-list"></div>`;
+            const listDiv = contentDiv.querySelector('.admin-item-list');
+            let totalStudents = 0;
+
+            appData.classes.forEach(cls => {
+                listDiv.innerHTML += `<h4>${cls.name} Sınıfı:</h4>`;
+                cls.students.forEach(s => {
+                    totalStudents++;
+                    const row = document.createElement('div');
+                    row.classList.add('item-row');
+                    row.innerHTML = `
+                        <span>${s.surname} ${s.name} (${s.automaticName}) - Şifre: ${s.password}</span>
+                        <div>
+                            <button class="btn-action btn-edit" onclick="openManagementModal('student', 'edit', '${s.id}', '${cls.id}')">Düzenle</button>
+                            <button class="btn-action btn-delete" onclick="deleteItem('student', '${s.id}', '${s.name} ${s.surname}', '${cls.id}')">Sil</button>
+                        </div>
+                    `;
+                    listDiv.appendChild(row);
+                });
+            });
+            if (totalStudents === 0) {
+                 listDiv.innerHTML = '<p>Kayıtlı öğrenci bulunmamaktadır.</p>';
+            }
+        }
+
+        // Admin: Faizlerimiz (Tüm Sonuçlar)
+        function loadAdminAllResults() {
+            const contentDiv = document.getElementById('admin-content');
+            contentDiv.innerHTML = '<h3>Öğretmen Seçimi:</h3><div id="admin-results-selection"></div><div id="admin-results-display"></div>';
+            
+            const selectionDiv = document.getElementById('admin-results-selection');
+            let hasTeachers = appData.teachers.length > 0;
+            
+            appData.teachers.forEach(teacher => {
+                selectionDiv.innerHTML += `
+                    <div class="module-selector">
+                        <div class="module-header" onclick="toggleAdminTeacherResults(this, '${teacher.id}')">Öğretmen: ${teacher.name}</div>
+                        <div id="teacher-results-${teacher.id}" class="lesson-list-container" style="display: none;">
+                            </div>
+                    </div>
+                `;
+            });
+
+            if (!hasTeachers) {
+                selectionDiv.innerHTML = '<p>Kayıtlı öğretmen bulunmamaktadır.</p>';
+            }
+        }
+
+        function toggleAdminTeacherResults(headerElement, teacherId) {
+            const listContainer = document.getElementById(`teacher-results-${teacherId}`);
+            const isVisible = listContainer.style.display === 'block';
+
+            // Mevcut durumu tersine çevir
+            listContainer.style.display = isVisible ? 'none' : 'block';
+
+            if (!isVisible) {
+                // Dersleri yükle
+                let lessonsHtml = '';
+                let foundLessons = false;
+                
+                appData.classes.forEach(cls => {
+                    cls.modules.forEach(module => {
+                        module.lessons.forEach(lesson => {
+                            if (lesson.quiz) {
+                                lessonsHtml += `
+                                    <button class="btn-warning btn-action" style="margin: 5px;" onclick="displayLessonResults('${lesson.id}', '${cls.id}', true)">
+                                        ${cls.name} / ${module.name} / ${lesson.name}
+                                    </button>
+                                `;
+                                foundLessons = true;
+                            }
+                        });
+                    });
+                });
+                if (!foundLessons) {
+                    lessonsHtml = '<p>Hiçbir sınıfta quiz oluşturulmamıştır.</p>';
+                }
+                listContainer.innerHTML = lessonsHtml;
+            } else {
+                 document.getElementById('admin-results-display').innerHTML = ''; // Ders gizlenince sonucu da temizle
+            }
+        }
+
+
+        // Öğretmen, Yönetici ve Öğrenci Ekle/Düzenle Modal İşlevleri
+        function openManagementModal(type, action, id = null, classId = null) {
+            currentManagementItem = { type, id, classId };
+            const modalTitle = document.getElementById('management-modal-title');
+            const modalBody = document.getElementById('management-modal-body');
+            let item = null;
+            let formHtml = '';
+
+            modalTitle.textContent = (action === 'add' ? 'Yeni ' : 'Düzenle: ') + (type === 'teacher' ? 'Öğretmen' : (type === 'admin' ? 'Yönetici' : 'Öğrenci'));
+
+            if (type === 'teacher' || type === 'admin') {
+                if (action === 'edit') {
+                    item = type === 'teacher' ? appData.teachers.find(t => t.id === id) : appData.admins.find(a => a.id === id);
+                }
+                formHtml = `
+                    <div class="form-group">
+                        <label for="m-name">İsim:</label>
+                        <input type="text" id="m-name" value="${item ? item.name : ''}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="m-username">Kullanıcı Adı:</label>
+                        <input type="text" id="m-username" value="${item ? item.username : ''}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="m-password">Şifre:</label>
+                        <input type="password" id="m-password" value="${item ? item.password : ''}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="m-email">Email:</label>
+                        <input type="email" id="m-email" value="${item ? item.email : ''}">
+                    </div>
+                `;
+            } else if (type === 'student') {
+                 const cls = appData.classes.find(c => c.id === classId);
+                 item = cls.students.find(s => s.id === id);
+                 
+                 formHtml = `
+                    <p>Sınıf: **${cls.name}**</p>
+                    <div class="form-group">
+                        <label for="m-surname">Soyisim:</label>
+                        <input type="text" id="m-surname" value="${item.surname}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="m-name">İsim:</label>
+                        <input type="text" id="m-name" value="${item.name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="m-username">Kullanıcı Adı (Otomotik İsim):</label>
+                        <input type="text" id="m-username" value="${item.automaticName}" required disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="m-password">Şifre:</label>
+                        <input type="password" id="m-password" value="${item.password}" required>
+                    </div>
+                `;
+            } else if (type === 'class') {
+                 item = appData.classes.find(c => c.id === id);
+                 formHtml = `
+                    <div class="form-group">
+                        <label for="m-name">Sınıf Adı:</label>
+                        <input type="text" id="m-name" value="${item ? item.name : ''}" required>
+                    </div>
+                 `;
+            }
+
+            modalBody.innerHTML = formHtml;
+            openModal('managementModal');
+        }
+
+        function saveManagementItem() {
+            const { type, id, classId } = currentManagementItem;
+            const action = id ? 'edit' : 'add';
+
+            let newItem = {};
+            
+            if (type === 'teacher' || type === 'admin') {
+                newItem = {
+                    name: document.getElementById('m-name').value.trim(),
+                    username: document.getElementById('m-username').value.trim(),
+                    password: document.getElementById('m-password').value.trim(),
+                    email: document.getElementById('m-email').value.trim(),
+                };
+
+                if (!newItem.name || !newItem.username || !newItem.password) {
+                    return alert('İsim, Kullanıcı Adı ve Şifre boş bırakılamaz.');
+                }
+                
+                if (action === 'add') {
+                    newItem.id = generateId();
+                    newItem.role = type;
+                    type === 'teacher' ? appData.teachers.push(newItem) : appData.admins.push(newItem);
+                } else {
+                    let list = type === 'teacher' ? appData.teachers : appData.admins;
+                    let index = list.findIndex(item => item.id === id);
+                    if (index !== -1) {
+                         list[index] = { ...list[index], ...newItem };
+                    }
+                }
+                
+                saveData();
+                closeModal('managementModal');
+                showAdminTab(type + 's');
+                alert(`${newItem.name} başarıyla ${action === 'add' ? 'eklendi' : 'düzenlendi'}.`);
+
+            } else if (type === 'student') {
+                const cls = appData.classes.find(c => c.id === classId);
+                let student = cls.students.find(s => s.id === id);
+
+                student.surname = document.getElementById('m-surname').value.trim();
+                student.name = document.getElementById('m-name').value.trim();
+                student.password = document.getElementById('m-password').value.trim();
+                
+                saveData();
+                closeModal('managementModal');
+                appData.loggedInUser.role === 'admin' ? showAdminTab('students') : loadStudents();
+                alert(`${student.name} ${student.surname} başarıyla düzenlendi.`);
+
+            } else if (type === 'class') {
+                 const className = document.getElementById('m-name').value.trim();
+                 if (!className) return alert('Sınıf adı boş olamaz.');
+
+                 if (action === 'add') {
+                    appData.classes.push({
+                        id: generateId(),
+                        name: className,
+                        students: [],
+                        modules: []
+                    });
+                 } else {
+                     let cls = appData.classes.find(c => c.id === id);
+                     if(cls) cls.name = className;
+                 }
+                 
+                 saveData();
+                 closeModal('managementModal');
+                 appData.loggedInUser.role === 'admin' ? showAdminTab('classes') : loadClasses();
+                 alert(`Sınıf ${className} başarıyla ${action === 'add' ? 'eklendi' : 'düzenlendi'}.`);
+            }
+        }
+        
+        function deleteItem(type, id, name, classId = null) {
+            if (!confirm(`'${name}' adlı ${type} silinecektir. Emin misiniz?`)) return;
+
+            if (type === 'teacher') {
+                appData.teachers = appData.teachers.filter(t => t.id !== id);
+                saveData();
+                showAdminTab('teachers');
+            } else if (type === 'admin') {
+                if (id === INITIAL_ADMIN.id) return alert("Ana yönetici silinemez.");
+                appData.admins = appData.admins.filter(a => a.id !== id);
+                saveData();
+                showAdminTab('admins');
+            } else if (type === 'class') {
+                appData.classes = appData.classes.filter(c => c.id !== id);
+                saveData();
+                appData.loggedInUser.role === 'admin' ? showAdminTab('classes') : loadClasses();
+            } else if (type === 'student') {
+                const cls = appData.classes.find(c => c.id === classId);
+                cls.students = cls.students.filter(s => s.id !== id);
+                saveData();
+                appData.loggedInUser.role === 'admin' ? showAdminTab('students') : loadStudents();
+            }
+            alert(`${name} başarıyla silindi.`);
+        }
+        
+        // --- ÖĞRETMEN DASHBOARD İŞLEVLERİ ---
+
+        function showTeacherDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'block';
+            document.getElementById('student-dashboard-screen').style.display = 'none';
+            loadClasses(); 
+        }
+        
+        function openAddClassModal() {
+            openManagementModal('class', 'add');
+        }
+
+        function loadClasses() {
+            const classListDiv = document.getElementById('class-list');
+            classListDiv.innerHTML = '';
+            appData.classes.forEach(cls => {
+                const item = document.createElement('div');
+                item.innerHTML = `
+                    <span style="cursor: pointer;" onclick="selectClass('${cls.id}')">${cls.name}</span>
+                    <button class="btn-action btn-delete" onclick="deleteItem('class', '${cls.id}', '${cls.name}')">Sil</button>
+                `;
+                item.classList.add('class-item');
+                if (appData.selectedClassId === cls.id) {
+                    item.classList.add('active');
+                }
+                classListDiv.appendChild(item);
+            });
+            
+            if (!appData.selectedClassId && appData.classes.length > 0) {
+                 selectClass(appData.classes[0].id);
+            } else if (appData.selectedClassId) {
+                 selectClass(appData.selectedClassId); 
+            } else {
+                 document.getElementById('current-class-title').textContent = 'Lütfen bir sınıf ekleyin veya seçin.';
+                 document.getElementById('class-details').style.display = 'none';
+            }
+        }
+
+        function selectClass(classId) {
+            appData.selectedClassId = classId;
+            const cls = getSelectedClass();
+            document.getElementById('current-class-title').textContent = cls.name;
+            document.getElementById('class-details').style.display = 'block';
+
+            document.querySelectorAll('.class-item').forEach(item => item.classList.remove('active'));
+            const selectedItem = document.querySelector(`.class-list div .btn-delete[onclick="deleteItem('class', '${classId}', '${cls.name}')"]`).parentNode;
+            if (selectedItem) {
+                selectedItem.classList.add('active');
+            }
+
+            showTeacherTab('students');
+        }
+
+        function showTeacherTab(tabName) {
+            if (!appData.selectedClassId) {
+                alert("Lütfen önce sol taraftan bir sınıf seçin.");
+                return;
+            }
+            document.querySelectorAll('.tab-menu button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            switch (tabName) {
+                case 'students':
+                    loadStudents(); 
+                    break;
+                case 'modules':
+                    loadModules(); 
+                    break;
+                case 'quiz':
+                    loadQuizOptions(); 
+                    break;
+                case 'results':
+                    loadResultsOptions(); 
+                    break;
+            }
+        }
+        
+        function loadStudents() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+            const studentListDiv = document.getElementById('student-list');
+            studentListDiv.innerHTML = '<h4>Öğrenciler:</h4>';
+
+            if (cls.students.length === 0) {
+                 studentListDiv.innerHTML = '<h4>Bu sınıfta kayıtlı öğrenci bulunmamaktadır.</h4>';
+                 return;
+            }
+
+            cls.students.sort((a, b) => a.surname.localeCompare(b.surname)).forEach(student => {
+                const item = document.createElement('div');
+                item.classList.add('item-row');
+                item.innerHTML = `
+                    <span>${student.surname} ${student.name} (Kullanıcı Adı: ${student.automaticName} | Şifre: ${student.password})</span>
+                    <div>
+                        <button class="btn-action btn-edit" onclick="openManagementModal('student', 'edit', '${student.id}', '${cls.id}')">Düzenle</button>
+                        <button class="btn-action btn-delete" onclick="deleteItem('student', '${student.id}', '${student.name} ${student.surname}', '${cls.id}')">Sil</button>
+                    </div>
+                `;
+                studentListDiv.appendChild(item);
+            });
+        }
+        
+        function openAddStudentModal() {
+            if (!appData.selectedClassId) return alert("Lütfen önce bir sınıf seçin.");
+            document.getElementById('modal-class-name').textContent = getSelectedClass().name;
+            document.getElementById('student-surname').value = '';
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-password').value = ''; 
+            document.getElementById('automatic-name').textContent = '';
+            openModal('addStudentModal');
+        }
+        
+        function generateAutomaticName() {
+            const surname = document.getElementById('student-surname').value.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+            const name = document.getElementById('student-name').value.toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+            const randomSuffix = Math.floor(Math.random() * 90) + 10;
+            if (name && surname) {
+                document.getElementById('automatic-name').textContent = name.substring(0, 5) + surname.substring(0, 5) + randomSuffix;
+            } else {
+                document.getElementById('automatic-name').textContent = 'Otomotik islenmemis isim';
+            }
+        }
+
+        function addStudent() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+
+            const surname = document.getElementById('student-surname').value.trim();
+            const name = document.getElementById('student-name').value.trim();
+            const password = document.getElementById('student-password').value.trim();
+            const automaticName = document.getElementById('automatic-name').textContent.trim();
+
+            if (surname && name && password && automaticName && automaticName !== 'Otomotik islenmemis isim') {
+                const newStudent = {
+                    id: generateId(),
+                    surname: surname,
+                    name: name,
+                    automaticName: automaticName,
+                    password: password, 
+                    results: {} 
+                };
+                cls.students.push(newStudent);
+                saveData();
+                loadStudents();
+                closeModal('addStudentModal');
+                alert(`Öğrenci '${name} ${surname}' başarıyla eklendi!`);
+            } else {
+                alert('Lütfen tüm alanları doğru doldurun. Şifre ve isimlendirme önemlidir.');
+            }
+        }
+
+        // Modül/Ders Yönetimi
+        function loadModules() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+            const moduleListDiv = document.getElementById('module-list');
+            moduleListDiv.innerHTML = '';
+            
+            if (cls.modules.length === 0) {
+                 moduleListDiv.innerHTML = '<p>Bu sınıfa ait modül bulunmamaktadır. Lütfen Modül Ekleyin.</p>';
+                 return;
+            }
+
+            cls.modules.forEach(module => {
+                const moduleDiv = document.createElement('div');
+                moduleDiv.innerHTML = `
+                    <h4>🔒 ${module.name} <button class="btn-info" onclick="openAddLessonModal('${module.id}', '${module.name}')">Ders Yarat</button></h4>
+                    <div style="padding-left: 20px;">
+                        ${module.lessons.map(lesson => `
+                            <div>- ${lesson.name} ${lesson.quiz ? ' (**SINAV HAZIR**)' : ''}</div>
+                        `).join('') || '<p style="font-style: italic; color: #777;">Ders eklenmemiş.</p>'}
+                    </div>
+                    <hr>
+                `;
+                moduleListDiv.appendChild(moduleDiv);
+            });
+        }
+
+        function openAddModuleModal() {
+            if (!appData.selectedClassId) return alert("Lütfen önce bir sınıf seçin.");
+            document.getElementById('new-module-name').value = '';
+            openModal('addModuleModal');
+        }
+
+        function addModule() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+            const moduleName = document.getElementById('new-module-name').value.trim();
+
+            if (moduleName) {
+                cls.modules.push({
+                    id: generateId(),
+                    name: moduleName,
+                    lessons: []
+                });
+                saveData();
+                loadModules();
+                closeModal('addModuleModal');
+                alert(`Modül '${moduleName}' başarıyla eklendi!`);
+            } else {
+                alert('Modül ismi boş olamaz.');
+            }
+        }
+
+        let currentModuleIdForLesson = null;
+        function openAddLessonModal(moduleId, moduleName) {
+            if (!appData.selectedClassId) return alert("Lütfen önce bir sınıf seçin.");
+            currentModuleIdForLesson = moduleId;
+            document.getElementById('modal-module-name').textContent = moduleName;
+            document.getElementById('new-lesson-name').value = '';
+            openModal('addLessonModal');
+        }
+
+        function addLesson() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+            const lessonName = document.getElementById('new-lesson-name').value.trim();
+            const module = cls.modules.find(m => m.id === currentModuleIdForLesson);
+
+            if (lessonName && module) {
+                module.lessons.push({
+                    id: generateId(),
+                    name: lessonName,
+                    quiz: null 
+                });
+                saveData();
+                loadModules();
+                closeModal('addLessonModal');
+                alert(`Ders '${lessonName}' başarıyla oluşturuldu!`);
+            } else {
+                alert('Ders ismi boş olamaz veya modül bulunamadı.');
+            }
+        }
+
+
+        // Sual/Cavap (Quiz) Yönetimi (Öğretmen)
+        function loadQuizOptions() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+            const selectionDiv = document.getElementById('quiz-lesson-selection');
+            selectionDiv.innerHTML = '';
+            document.getElementById('quiz-settings').style.display = 'none';
+
+            let hasLessons = false;
+            cls.modules.forEach(module => {
+                selectionDiv.innerHTML += `
+                    <div class="module-selector">
+                        <div class="module-header">${module.name}</div>
+                        <div class="lesson-list-container">
+                `;
+                module.lessons.forEach(lesson => {
+                    selectionDiv.innerHTML += `
+                        <button class="btn-info" style="margin: 5px;" onclick="selectQuizLesson('${lesson.id}', '${lesson.name}', '${module.name}', '${cls.id}')">
+                            ${lesson.name} ${lesson.quiz ? ' (Düzenle)' : '(Oluştur)'}
+                        </button>
+                    `;
+                    hasLessons = true;
+                });
+                selectionDiv.innerHTML += `</div></div>`;
+            });
+
+            if (!hasLessons) {
+                selectionDiv.innerHTML = '<p>Önce modül ve ders oluşturun.</p>';
+            }
+        }
+
+        function selectQuizLesson(lessonId, lessonName, moduleName, classId) {
+            currentQuizData.lessonId = lessonId;
+            currentQuizData.classId = classId;
+            document.getElementById('quiz-settings-title').textContent = `${moduleName} - ${lessonName} için Quiz Oluşturma`;
+            document.getElementById('quiz-settings').style.display = 'block';
+            
+            const lesson = getLesson(lessonId, classId);
+            if (lesson && lesson.quiz) {
+                currentQuizData.questions = JSON.parse(JSON.stringify(lesson.quiz.questions)); 
+                document.getElementById('quiz-question-count').value = lesson.quiz.questions.length;
+            } else {
+                currentQuizData.questions = [{ type: 'CLOSED', text: '', options: ['', '', '', ''], correctAnswer: '', points: 10 }];
+                document.getElementById('quiz-question-count').value = 1;
+            }
+            generateQuizCircles();
+        }
+
+        function generateQuizCircles() {
+            const count = Math.min(25, Math.max(1, parseInt(document.getElementById('quiz-question-count').value) || 1));
+            document.getElementById('quiz-question-count').value = count;
+            
+            const oldQuestions = currentQuizData.questions;
+            currentQuizData.questions = [];
+            for (let i = 0; i < count; i++) {
+                if (oldQuestions[i]) {
+                    currentQuizData.questions.push(oldQuestions[i]);
+                } else {
+                    currentQuizData.questions.push({
+                        type: 'CLOSED', 
+                        text: '',
+                        options: ['', '', '', ''],
+                        correctAnswer: '',
+                        points: 10 
+                    });
+                }
+            }
+
+            const circlesDiv = document.getElementById('question-circles');
+            circlesDiv.innerHTML = '';
+
+            for (let i = 1; i <= count; i++) {
+                const circle = document.createElement('div');
+                circle.classList.add('question-circle');
+                circle.textContent = i;
+                circle.onclick = () => selectQuestion(i - 1);
+                circlesDiv.appendChild(circle);
+            }
+
+            selectQuestion(0);
+        }
+
+        function selectQuestion(index) {
+            if (!currentQuizData.questions[index]) {
+                return; 
+            }
+            currentQuestionIndex = index;
+            document.getElementById('current-question-title').textContent = `${index + 1}. Soruyu Düzenle`;
+            document.querySelectorAll('.question-circle').forEach((c, i) => {
+                c.classList.toggle('active', i === index);
+            });
+
+            renderQuestionEditor();
+        }
+
+        function renderQuestionEditor() {
+            const detailDiv = document.getElementById('current-question-detail');
+            const question = currentQuizData.questions[currentQuestionIndex];
+
+            let html = '';
+
+            // Soru Türü Seçimi
+            html += `
+                <div id="question-type-selector" class="form-group">
+                    <label>${currentQuestionIndex + 1}. Sorunun Türü:</label>
+                    <button class="btn-success" onclick="setQuestionType('OPEN')" style="background-color: ${question.type === 'OPEN' ? '#28a745' : '#007bff'};">Açık Soru</button>
+                    <button class="btn-success" onclick="setQuestionType('CLOSED')" style="background-color: ${question.type === 'CLOSED' ? '#28a745' : '#007bff'};">Şıklı Soru</button>
+                </div>
+            `;
+            
+            // Soru Metni ve Puan
+            html += `
+                <div class="form-group">
+                    <label for="q-text">Soru Metni:</label>
+                    <textarea id="q-text" rows="3" onchange="updateQuestionData('text', this.value)">${question.text}</textarea>
+                </div>
+                <div class="question-form-row form-group">
+                    <label for="q-points">Puan:</label>
+                    <input type="number" id="q-points" min="1" value="${question.points}" onchange="updateQuestionData('points', parseInt(this.value) || 0)">
+                </div>
+            `;
+
+            // Şıklar ve Doğru Cevap (Sadece Kapalı Sorular için)
+            if (question.type === 'CLOSED') {
+                const letters = ['A', 'B', 'C', 'D'];
+                html += '<h4>Şıklar:</h4>';
+                letters.forEach((letter, i) => {
+                    html += `
+                        <div class="form-group student-entry">
+                            <label for="q-option-${i+1}">${letter}):</label>
+                            <input type="text" id="q-option-${i+1}" value="${question.options[i]}" onchange="updateQuestionData('option', this.value, ${i})">
+                        </div>
+                    `;
+                });
+                
+                html += `
+                    <div class="form-group">
+                        <label for="q-correct">Doğru Cevap (Şık Harfi, Örn: A):</label>
+                        <input type="text" id="q-correct" value="${question.correctAnswer}" onchange="updateQuestionData('correctAnswer', this.value.toUpperCase())">
+                    </div>
+                `;
+            }
+            // Model Cevap (Açık Sorular için - Sadece bilgi amaçlı)
+            else if (question.type === 'OPEN') {
+                 html += `
+                    <div class="form-group">
+                        <label for="q-correct">Model Cevap (Öğretmen İçin Not):</label>
+                        <textarea id="q-correct" rows="2" onchange="updateQuestionData('correctAnswer', this.value)">${question.correctAnswer}</textarea>
+                    </div>
+                `;
+            }
+
+            detailDiv.innerHTML = html;
+        }
+
+        function setQuestionType(type) {
+            currentQuizData.questions[currentQuestionIndex].type = type;
+            if (type === 'OPEN') {
+                currentQuizData.questions[currentQuestionIndex].options = ['', '', '', ''];
+            }
+            renderQuestionEditor();
+        }
+
+        function updateQuestionData(key, value, optionIndex = null) {
+            if (key === 'option' && optionIndex !== null) {
+                currentQuizData.questions[currentQuestionIndex].options[optionIndex] = value;
+            } else {
+                currentQuizData.questions[currentQuestionIndex][key] = value;
+            }
+        }
+
+        function saveQuiz() {
+            const cls = getSelectedClass();
+            if (!cls || !currentQuizData.lessonId) return alert("Hata: Sınıf veya Ders Seçilmedi.");
+
+            const emptyQuestion = currentQuizData.questions.find(q => !q.text.trim());
+            if (emptyQuestion) {
+                alert("Lütfen tüm soruların metinlerini doldurun.");
+                return;
+            }
+            
+            let lesson = getLesson(currentQuizData.lessonId, currentQuizData.classId);
+            if (lesson) {
+                lesson.quiz = {
+                    questions: currentQuizData.questions
+                };
+                saveData();
+                alert('Quiz başarıyla kaydedildi!');
+                loadModules(); 
+                loadQuizOptions();
+            } else {
+                alert('Ders bulunamadı.');
+            }
+        }
+        
+        // Lessons/Faiz (Sonuç) Yönetimi (Öğretmen)
+        function loadResultsOptions() {
+            const cls = getSelectedClass();
+            if (!cls) return;
+            const selectionDiv = document.getElementById('results-lesson-selection');
+            selectionDiv.innerHTML = '';
+            document.getElementById('results-display').innerHTML = '';
+
+            let hasQuizzes = false;
+            cls.modules.forEach(module => {
+                selectionDiv.innerHTML += `
+                    <div class="module-selector">
+                        <div class="module-header">${module.name}</div>
+                        <div class="lesson-list-container">
+                `;
+                module.lessons.forEach(lesson => {
+                    selectionDiv.innerHTML += `
+                        <button class="btn-warning" style="margin: 5px;" onclick="displayLessonResults('${lesson.id}', '${cls.id}')">
+                            ${lesson.name} ${lesson.quiz ? ' (Sonuçlar)' : ''}
+                        </button>
+                    `;
+                    if(lesson.quiz) hasQuizzes = true;
+                });
+                selectionDiv.innerHTML += `</div></div>`;
+            });
+            if (!hasQuizzes) {
+                selectionDiv.innerHTML = '<p>Önce quiz oluşturun.</p>';
+            }
+        }
+        
+        // Öğretmen/Admin: Açık Soru Doğrulama (Modal Açma)
+        function openVerifyModal(studentId, lessonId, questionIndex, questionPoints, classId) {
+            const cls = appData.classes.find(c => c.id === classId);
+            const student = cls.students.find(s => s.id === studentId);
+            const lesson = getLesson(lessonId, cls.id);
+            const studentResult = student.results[lessonId].find(r => r.questionIndex === questionIndex);
+
+            if (!student || !lesson || !studentResult) return alert("Doğrulama hatası: Veri bulunamadı.");
+
+            document.getElementById('verify-student-name').textContent = `${student.surname} ${student.name}`;
+            document.getElementById('verify-lesson-name').textContent = lesson.name;
+            document.getElementById('verify-question-number').textContent = `${questionIndex + 1}. Soru (Puan: ${questionPoints})`;
+            document.getElementById('verify-answer-text').textContent = studentResult.answer || 'Cevap Yok';
+            
+            document.getElementById('verify-student-id').value = studentId;
+            document.getElementById('verify-lesson-id').value = lessonId;
+            document.getElementById('verify-class-id').value = classId; 
+            document.getElementById('verify-question-index').value = questionIndex;
+            document.getElementById('verify-question-points').value = questionPoints; 
+
+            openModal('verifyAnswerModal');
+        }
+        
+        // Öğretmen/Admin: Açık Soru Doğrulama (Kaydetme)
+        function verifyAnswer(isCorrect) {
+            const studentId = document.getElementById('verify-student-id').value;
+            const lessonId = document.getElementById('verify-lesson-id').value;
+            const classId = document.getElementById('verify-class-id').value;
+            const questionIndex = parseInt(document.getElementById('verify-question-index').value);
+
+            const cls = appData.classes.find(c => c.id === classId);
+            const student = cls.students.find(s => s.id === studentId);
+            
+            const isFromAdmin = appData.loggedInUser.role === 'admin';
+            
+            if (student && student.results[lessonId]) {
+                const result = student.results[lessonId].find(r => r.questionIndex === questionIndex);
+                if (result) {
+                    result.isCorrect = isCorrect;
+                    saveData();
+                    closeModal('verifyAnswerModal');
+                    
+                    if (isFromAdmin) {
+                        displayLessonResults(lessonId, classId, true); 
+                    } else {
+                        displayLessonResults(lessonId, classId, false); 
+                    }
+                }
+            }
+        }
+
+
+        // Öğretmen/Admin için Results Görüntüleme (Faizlerimiz)
+        function displayLessonResults(lessonId, classId, isFromAdmin = false) {
+            const cls = appData.classes.find(c => c.id === classId);
+            const resultsDiv = isFromAdmin ? document.getElementById('admin-results-display') : document.getElementById('results-display');
+            resultsDiv.innerHTML = '';
+
+            if (!cls || !lessonId) return;
+
+            const lesson = getLesson(lessonId, cls.id);
+            if (!lesson || !lesson.quiz) {
+                 resultsDiv.innerHTML = '<p>Bu derse ait bir sınav bulunmamaktadır.</p>';
+                 return;
+            }
+
+            const quizQuestions = lesson.quiz.questions;
+            
+            let resultsHtml = `<h4 style="border-bottom: 2px solid #007bff; padding-bottom: 5px;">Sınıf: ${cls.name} | Ders: ${lesson.name} Sonuçları</h4>`;
+            
+            resultsHtml += `
+                <div class="result-row" style="font-weight: bold; background-color: #f0f0f0;">
+                    <div class="student-name-col">Öğrencinin İsmi</div>
+                    <div class="scores-col">Soru Puanları (${quizQuestions.length} Soru)</div>
+                    <div class="total-score-col">Toplam Puan</div>
+                </div>
+            `;
+
+            cls.students.sort((a, b) => a.surname.localeCompare(b.surname)).forEach(student => {
+                const studentResults = student.results[lessonId] || [];
+                let totalScore = 0;
+
+                let scoresHtml = '';
+                quizQuestions.forEach((q, qIndex) => {
+                    const result = studentResults.find(r => r.questionIndex === qIndex);
+                    let status = 'none'; 
+                    let questionPoints = q.points || 0;
+                    
+                    if (result) {
+                        if (result.isCorrect === true) {
+                            status = 'correct';
+                            totalScore += questionPoints;
+                        } else if (result.isCorrect === false) {
+                            status = 'wrong';
+                        } else if (q.type === 'OPEN' && result.isCorrect === undefined) {
+                            status = 'pending'; // Sarı
+                        }
+                    }
+
+                    let className = '';
+                    let onClick = '';
+                    if (status === 'correct') {
+                        className = 'score-correct'; // Yeşil
+                    } else if (status === 'wrong') {
+                        className = 'score-wrong'; // Kırmızı
+                    } else if (status === 'pending') {
+                        className = 'score-pending'; // Sarı
+                        onClick = `onclick="openVerifyModal('${student.id}', '${lessonId}', ${qIndex}, ${questionPoints}, '${cls.id}')"`;
+                    } else {
+                        className = 'score-not-taken'; // Gri
+                    }
+                    
+                    scoresHtml += `<span class="score-box ${className}" ${onClick} title="Puan: ${questionPoints}">${qIndex + 1}</span>`;
+                });
+
+                resultsHtml += `
+                    <div class="result-row">
+                        <div class="student-name-col">${student.surname} ${student.name}</div>
+                        <div class="scores-col">${scoresHtml}</div>
+                        <div class="total-score-col">${totalScore}</div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = resultsHtml;
+        }
+
+        // --- ÖĞRENCİ DASHBOARD İŞLEVLERİ ---
+        
+        function showStudentDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard-screen').style.display = 'none';
+            document.getElementById('student-dashboard-screen').style.display = 'block';
+            document.getElementById('student-quiz-area').style.display = 'none';
+            document.getElementById('student-lessons-list').style.display = 'block';
+            loadStudentLessons(); 
+        }
+
+        function loadStudentLessons() {
+            const cls = getSelectedClass();
+            const listDiv = document.getElementById('student-lessons-list');
+            listDiv.innerHTML = '<h4>Mevcut Quizler:</h4>';
+
+            if (!cls || !appData.loggedInUser) {
+                listDiv.innerHTML = '<p>Size atanmış bir sınıf bulunamadı veya giriş yapmadınız.</p>';
+                return;
+            }
+
+            let foundQuiz = false;
+            cls.modules.forEach(module => {
+                module.lessons.forEach(lesson => {
+                    if (lesson.quiz && lesson.quiz.questions.length > 0) {
+                        foundQuiz = true;
+                        const studentResults = appData.loggedInUser.results[lesson.id];
+                        const hasTaken = studentResults !== undefined;
+                        let completionStatus = '';
+                        let buttonText = 'Sınava Başla';
+
+                        if (hasTaken) {
+                            const pendingCount = studentResults.filter(r => r.isCorrect === undefined).length;
+                            const totalPoints = lesson.quiz.questions.reduce((sum, q) => sum + (q.points || 0), 0);
+                            const earnedPoints = studentResults.reduce((sum, r) => sum + (r.isCorrect === true ? lesson.quiz.questions[r.questionIndex].points : 0), 0);
+                            
+                            if (pendingCount > 0) {
+                                completionStatus = ` (Puan: ${earnedPoints}/${totalPoints} - Onay Bekliyor: ${pendingCount} Soru)`;
+                                buttonText = `Onay Bekleniyor`;
+                            } else {
+                                completionStatus = ` (Puan: ${earnedPoints}/${totalPoints} - Tamamlandı)`;
+                                buttonText = `Tamamlandı`;
+                            }
+                        }
+
+                        listDiv.innerHTML += `
+                            <div class="item-row" style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    ${module.name} - **${lesson.name}** ${completionStatus}
+                                </div>
+                                <button ${hasTaken ? 'disabled' : ''} 
+                                        onclick="startQuiz('${lesson.id}', '${cls.id}')"
+                                        style="background-color: ${hasTaken ? '#6c757d' : '#007bff'}">
+                                    ${buttonText}
+                                </button>
+                            </div>
+                        `;
+                    }
+                });
+            });
+
+            if (!foundQuiz) {
+                listDiv.innerHTML += '<p>Mevcut ders veya sınav bulunmamaktadır.</p>';
+            }
+        }
+
+        function startQuiz(lessonId, classId) {
+            const lesson = getLesson(lessonId, classId);
+            if (!lesson || !lesson.quiz) return alert('Sınav verisi bulunamadı.');
+
+            currentStudentQuiz = {
+                lessonId: lessonId,
+                classId: classId,
+                answers: lesson.quiz.questions.map((q, index) => ({
+                    questionIndex: index,
+                    type: q.type,
+                    answer: ''
+                }))
+            };
+
+            document.getElementById('student-lessons-list').style.display = 'none';
+            document.getElementById('student-quiz-area').style.display = 'block';
+            document.getElementById('quiz-lesson-title').textContent = lesson.name + " Sınavı";
+
+            renderQuizQuestions(lesson);
+        }
+
+        function renderQuizQuestions(lesson) {
+            const contentDiv = document.getElementById('quiz-question-content');
+            contentDiv.innerHTML = '';
+
+            lesson.quiz.questions.forEach((q, index) => {
+                let questionHtml = `<div class="quiz-question-container">
+                    <h4>${index + 1}. Soru (Puan: ${q.points || 0}):</h4>
+                    <p>${q.text}</p>`;
+
+                if (q.type === 'CLOSED') {
+                    // Şıklı Soru (Kapalı)
+                    q.options.forEach((option, optIndex) => {
+                        const optionLetter = ['A', 'B', 'C', 'D'][optIndex];
+                        questionHtml += `
+                            <label class="quiz-option-label">
+                                <input type="radio" 
+                                    name="question_${index}" 
+                                    value="${optionLetter}" 
+                                    onchange="updateStudentAnswer(${index}, this.value)">
+                                **${optionLetter})** ${option}
+                            </label>
+                        `;
+                    });
+                } else {
+                    // Açık Soru
+                    questionHtml += `
+                        <textarea rows="4" 
+                            placeholder="Cevabınızı buraya yazınız..." 
+                            onchange="updateStudentAnswer(${index}, this.value)"></textarea>
+                    `;
+                }
+
+                questionHtml += `<hr></div>`;
+                contentDiv.innerHTML += questionHtml;
+            });
+        }
+
+        function updateStudentAnswer(questionIndex, answer) {
+            currentStudentQuiz.answers[questionIndex].answer = answer.trim();
+        }
+
+        function submitQuiz() {
+            const cls = appData.classes.find(c => c.id === currentStudentQuiz.classId);
+            const student = cls.students.find(s => s.id === appData.loggedInUser.id);
+            const lesson = getLesson(currentStudentQuiz.lessonId, currentStudentQuiz.classId);
+
+            if (!student || !lesson) return;
+
+            const results = currentStudentQuiz.answers.map(ans => {
+                const question = lesson.quiz.questions[ans.questionIndex];
+                let isCorrect = undefined; 
+                
+                if (ans.answer.trim() === '') {
+                    // Cevaplanmamışsa sonuçlara ekleme
+                    return null; 
+                }
+
+                if (ans.type === 'CLOSED') {
+                    // Kapalı soruları otomatik kontrol et (Doğru/Yanlış)
+                    isCorrect = ans.answer.toUpperCase() === question.correctAnswer.toUpperCase();
+                } else {
+                    // Açık sorular öğretmen onayı bekler (isCorrect undefined -> Sarı)
+                    isCorrect = undefined; 
+                }
+
+                return {
+                    questionIndex: ans.questionIndex,
+                    isCorrect: isCorrect,
+                    answer: ans.answer,
+                };
+            }).filter(r => r !== null); 
+
+            student.results[currentStudentQuiz.lessonId] = results;
+            // Öğrencinin login verisini güncelle
+            appData.loggedInUser.results = student.results; 
+            saveData();
+            
+            alert(`Sınavınız tamamlandı. Açık sorularınız öğretmen onayı bekliyor.`);
+            showStudentDashboard(); 
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

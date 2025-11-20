@@ -1,0 +1,14 @@
+{
+    "classes": [],
+    "teachers": [],
+    "admins": [
+        {
+            "id": "ADM1",
+            "name": "Muhammedd",
+            "username": "Muhammedd",
+            "password": "1905",
+            "email": "admin@edu.com",
+            "role": "admin"
+        }
+    ]
+}
